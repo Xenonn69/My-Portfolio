@@ -1,0 +1,745 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blender Project Detail</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --light-bg-primary: #f5f7fb;
+            --light-bg-secondary: #ffffff;
+            --light-text-primary: #161616;
+            --light-text-secondary: #4f5562;
+            --dark-bg-primary: #0a0a0a;
+            --dark-bg-secondary: #111111;
+            --dark-text-primary: #e0e0e0;
+            --dark-text-secondary: #a0a0a0;
+            --bg-primary: var(--dark-bg-primary);
+            --bg-secondary: var(--dark-bg-secondary);
+            --text-primary: var(--dark-text-primary);
+            --text-secondary: var(--dark-text-secondary);
+            --accent-primary: #a855f7;
+            --accent-secondary: #9333ea;
+            --border-subtle: rgba(168, 85, 247, 0.1);
+            --card-bg: rgba(10, 10, 10, 0.75);
+            --card-border: rgba(168, 85, 247, 0.4);
+            --glow-medium: 0 0 8px rgba(168, 85, 247, 0.4);
+            --bg-glow-start: #2a1643;
+            --bg-glow-mid: #110b19;
+            --bg-glow-end: #0a0a0a;
+            --toggle-bg: rgba(10, 10, 10, 0.75);
+            --toggle-border: rgba(168, 85, 247, 0.22);
+            --media-grad-start: rgba(168, 85, 247, 0.2);
+            --media-grad-end: rgba(33, 9, 59, 0.80);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: var(--light-bg-primary);
+            --bg-secondary: var(--light-bg-secondary);
+            --text-primary: var(--light-text-primary);
+            --text-secondary: var(--light-text-secondary);
+            --border-subtle: rgba(124, 58, 237, 0.2);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --card-border: rgba(124, 58, 237, 0.28);
+            --bg-glow-start: #ccb1f4;
+            --bg-glow-mid: #f1ebfb;
+            --bg-glow-end: #f5f7fb;
+            --toggle-bg: rgba(255, 255, 255, 0.9);
+            --toggle-border: rgba(124, 58, 237, 0.28);
+            --media-grad-start: rgba(124, 58, 237, 0.15);
+            --media-grad-end: rgba(199, 179, 231, 0.6);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 72px 32px, var(--bg-glow-start) 0%, var(--bg-glow-mid) 50%, var(--bg-glow-end) 100%);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--toggle-border);
+            border-radius: 12px;
+            background: var(--toggle-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            transition: transform 260ms cubic-bezier(.4,0,.2,1), opacity 220ms ease, border-color 220ms ease;
+            position: fixed;
+            top: 8px;
+            right: 50px;
+            z-index: 12000;
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 50%;
+            top: calc(100% + 10px);
+            transform: translateX(-50%) translateY(-4px);
+            background: #2f3341;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 0.48rem 0.6rem 0.35rem;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            transition-delay: 0s;
+            z-index: 1200;
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: calc(100% + 5px);
+            width: 10px;
+            height: 6px;
+            transform: translateX(-50%) translateY(-4px);
+            background: #2f3341;
+            clip-path: polygon(50% 0, 0 100%, 100% 100%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            transition-delay: 0s;
+            z-index: 1200;
+        }
+
+        .theme-toggle:hover::after,
+        .theme-toggle:focus-visible::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            transition-delay: 0.6s;
+        }
+
+        .theme-toggle:hover::before,
+        .theme-toggle:focus-visible::before {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            transition-delay: 0.6s;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-1px);
+            opacity: 0.94;
+            border-color: var(--accent-primary);
+        }
+
+        .theme-toggle:focus-visible {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+            border-radius: 12px;
+        }
+
+        .theme-icon {
+            width: 18px;
+            height: 18px;
+            display: grid;
+            place-items: center;
+        }
+
+        .theme-icon svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: opacity 220ms ease;
+        }
+
+        .theme-toggle.switching .theme-icon {
+            animation: theme-icon-spin 580ms cubic-bezier(.4,0,.2,1);
+        }
+
+        .theme-toggle.switching .theme-icon svg {
+            opacity: 0.72;
+        }
+
+        @keyframes theme-icon-spin {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+            50% {
+                transform: rotate(185deg) scale(1.14);
+            }
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 20px 4rem;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        [data-theme="light"] .section-title {
+            color: #5b21b6;
+            -webkit-text-stroke: 0;
+            text-shadow: none;
+        }
+
+        .project-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .project-summary {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 1.35rem 1.35rem 1.2rem;
+            width: 100%;
+            max-width: 860px;
+            margin-bottom: 2rem;
+            box-shadow: var(--glow-medium);
+            line-height: 1.5;
+        }
+
+        .project-visual-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+            margin-bottom: 2.5rem;
+        }
+
+        .project-media {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 aspect ratio */
+            max-width: 100%;
+            border-radius: 14px;
+            border: 2px solid rgba(168, 85, 247, 0.35);
+            background: linear-gradient(110deg, var(--media-grad-start), var(--media-grad-end));
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            font-weight: 700;
+            box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+            overflow: hidden;
+        }
+
+        .project-media span {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .project-media span {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(320px, 1fr));
+            gap: 1rem;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .action-card {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            justify-content: center;
+            background: transparent;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 14px;
+            padding: 1.2rem 1.2rem;
+            min-height: 76px;
+            min-width: 320px;
+            font-family: inherit;
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
+            transition: all 0.3s ease;
+        }
+
+        .action-card:hover {
+            background: rgba(168, 85, 247, 0.16);
+            border-color: var(--accent-primary);
+            transform: translateY(-3px);
+        }
+
+        .action-card i {
+            font-size: 1.2rem;
+            color: var(--accent-primary);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s ease;
+        }
+
+
+
+        .back-link:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .chevron-anim {
+            color: #a855f7;
+            font-size: 1.1rem;
+            margin-right: 0.6rem;
+        }
+
+        @keyframes theme-reveal {
+            from {
+                clip-path: circle(0% at var(--reveal-x, 0%) var(--reveal-y, 0%));
+            }
+            to {
+                clip-path: circle(150% at var(--reveal-x, 0%) var(--reveal-y, 0%));
+            }
+        }
+
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation: none;
+            mix-blend-mode: normal;
+        }
+
+        ::view-transition-old(root) {
+            z-index: 1;
+        }
+
+        ::view-transition-new(root) {
+            z-index: 2;
+            animation: theme-reveal 580ms cubic-bezier(.4,0,.2,1) both;
+        }
+
+        #theme-transition-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 25000;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            background: var(--bg-primary);
+            clip-path: circle(0% at var(--reveal-x, 0%) var(--reveal-y, 0%));
+            transition: clip-path 580ms cubic-bezier(.4,0,.2,1), opacity 180ms linear;
+            will-change: clip-path, opacity;
+        }
+
+        #theme-transition-layer.active {
+            visibility: visible;
+            opacity: 1;
+            clip-path: circle(150% at var(--reveal-x, 0%) var(--reveal-y, 0%));
+        }
+
+        #theme-transition-layer.reset {
+            transition: none;
+            clip-path: circle(0% at var(--reveal-x, 0%) var(--reveal-y, 0%));
+        }
+
+        .chevron-transition {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 50000;
+            background: transparent;
+        }
+
+        .chevron-transition .chevron {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 110vw;
+            clip-path: polygon(0 0, 72% 0, 100% 50%, 72% 100%, 0 100%, 26% 50%);
+            transform: translateX(var(--cluster-shift, 58%));
+            will-change: transform;
+            z-index: 1;
+        }
+
+        .chevron-transition .chevron:nth-child(1) {
+            left: -140vw;
+            background: #6e2399;
+            --phase3-shift: 185%;
+            --phase3-duration: 0.74s;
+            --back-start: 231%;
+            --back-duration: 0.94s;
+        }
+
+        .chevron-transition .chevron:nth-child(2) {
+            left: -116vw;
+            background: #be9bdb;
+            --phase3-shift: 172%;
+            --phase3-duration: 0.80s;
+            --back-start: 223%;
+            --back-duration: 0.89s;
+        }
+
+        .chevron-transition .chevron:nth-child(3) {
+            left: -92vw;
+            background: #6e2399;
+            --phase3-shift: 159%;
+            --phase3-duration: 0.86s;
+            --back-start: 215%;
+            --back-duration: 0.84s;
+        }
+
+        .chevron-transition .chevron:nth-child(4) {
+            left: -68vw;
+            background: #be9bdb;
+            --phase3-shift: 146%;
+            --phase3-duration: 0.92s;
+            --back-start: 207%;
+            --back-duration: 0.79s;
+        }
+
+        .chevron-transition .chevron:nth-child(5) {
+            left: -44vw;
+            background: #6e2399;
+            --phase3-shift: 133%;
+            --phase3-duration: 0.98s;
+            --back-start: 199%;
+            --back-duration: 0.74s;
+        }
+
+        .chevron-transition .chevron:nth-child(6) {
+            left: -20vw;
+            background: #be9bdb;
+            --phase3-shift: 120%;
+            --phase3-duration: 1.04s;
+            --back-start: 191%;
+            --back-duration: 0.69s;
+        }
+
+        .chevron-transition .chevron:nth-child(7) {
+            left: 4vw;
+            background: #6e2399;
+            --phase3-shift: 107%;
+            --phase3-duration: 1.10s;
+            --back-start: 183%;
+            --back-duration: 0.64s;
+        }
+
+        .chevron-transition.phase3 .chevron {
+            transform: translateX(calc(var(--cluster-shift, 58%) + var(--phase3-shift, 120%)));
+            transition: transform var(--phase3-duration, 1s) cubic-bezier(.4,0,.2,1);
+        }
+
+        .chevron-transition.reverse-cover .chevron {
+            clip-path: polygon(100% 0, 28% 0, 0 50%, 28% 100%, 100% 100%, 74% 50%);
+            transform: translateX(calc(var(--cluster-shift, 58%) + var(--back-start, 200%)));
+            animation: chevron-cover-back var(--back-duration, 0.8s) cubic-bezier(.4,0,.2,1) forwards;
+        }
+
+        @keyframes chevron-cover-back {
+            from {
+                transform: translateX(calc(var(--cluster-shift, 58%) + var(--back-start, 200%)));
+            }
+            to {
+                transform: translateX(var(--cluster-shift, 58%));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .project-visual-grid {
+                grid-template-columns: 1fr;
+            }
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="theme-transition-layer" aria-hidden="true"></div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme">
+        <span id="theme-toggle-icon" class="theme-icon" aria-hidden="true"></span>
+    </button>
+    <div class="chevron-transition" aria-hidden="true">
+        <div class="chevron"></div>
+        <div class="chevron"></div>
+        <div class="chevron"></div>
+        <div class="chevron"></div>
+        <div class="chevron"></div>
+        <div class="chevron"></div>
+        <div class="chevron"></div>
+    </div>
+
+    <main class="project-page">
+        <div class="container">
+            <h1 class="section-title" id="project-title">Blender Project</h1>
+            <div class="project-summary" id="project-description">
+                Loading project details...
+            </div>
+
+            <div class="project-visual-grid" id="media-grid">
+                <div class="project-media"><span>Placeholder for image/video 1</span></div>
+                <div class="project-media"><span>Placeholder for image/video 2</span></div>
+                <div class="project-media"><span>Placeholder for image/video 3</span></div>
+                <div class="project-media"><span>Placeholder for image/video 4</span></div>
+                <div class="project-media"><span>Placeholder for image/video 5</span></div>
+            </div>
+
+            <div class="action-grid">
+                <a href="#" id="repo-link" class="action-card" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-github" aria-hidden="true"></i>
+                    Repository
+                </a>
+                <a href="#" id="download-link" class="action-card">
+                    <i class="fas fa-download" aria-hidden="true"></i>
+                    Download blend file
+                </a>
+            </div>
+
+<a href="index.html#blender-projects" class="back-link"><i class="fas fa-chevron-left chevron-anim"></i>Back to portfolio</a>
+        </div>
+    </main>
+
+    <script>
+        const themeToggleBtn = document.querySelector('#theme-toggle');
+        const themeToggleIcon = document.querySelector('#theme-toggle-icon');
+        const themeTransitionLayer = document.querySelector('#theme-transition-layer');
+        const SUN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"></circle><line x1="12" y1="2.3" x2="12" y2="5.1"></line><line x1="12" y1="18.9" x2="12" y2="21.7"></line><line x1="2.3" y1="12" x2="5.1" y2="12"></line><line x1="18.9" y1="12" x2="21.7" y2="12"></line><line x1="5.2" y1="5.2" x2="7.2" y2="7.2"></line><line x1="16.8" y1="16.8" x2="18.8" y2="18.8"></line><line x1="16.8" y1="7.2" x2="18.8" y2="5.2"></line><line x1="5.2" y1="18.8" x2="7.2" y2="16.8"></line></svg>';
+        const MOON_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.7 8.7 0 1 1 9.8 4a6.9 6.9 0 0 0 10.2 10.2z"></path></svg>';
+        const THEME_REVEAL_DURATION = 580;
+        const supportsViewTransition = typeof document.startViewTransition === 'function';
+        let themeAnimating = false;
+
+        function applyTheme(theme) {
+            const nextTheme = theme === 'light' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', nextTheme);
+            const isDark = nextTheme === 'dark';
+            themeToggleIcon.innerHTML = isDark ? SUN_ICON : MOON_ICON;
+            const ariaLabel = isDark ? 'switch to light mode' : 'switch to dark mode';
+            const tooltipLabel = isDark ? 'lightmode.exe' : 'darkmode.exe';
+            themeToggleBtn.setAttribute('aria-label', ariaLabel);
+            themeToggleBtn.setAttribute('data-tooltip', tooltipLabel);
+        }
+
+        const storedTheme = localStorage.getItem('theme');
+        applyTheme(storedTheme === 'light' ? 'light' : 'dark');
+
+        function runThemeSwitchAnimation(nextTheme) {
+            if (themeAnimating) {
+                return;
+            }
+            themeAnimating = true;
+
+            const rect = themeToggleBtn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const rootStyle = document.documentElement.style;
+            rootStyle.setProperty('--reveal-x', `${centerX}px`);
+            rootStyle.setProperty('--reveal-y', `${centerY}px`);
+            themeToggleBtn.classList.add('switching');
+
+            if (supportsViewTransition) {
+                try {
+                    const transition = document.startViewTransition(() => {
+                        applyTheme(nextTheme);
+                    });
+
+                    transition.finished.finally(() => {
+                        themeToggleBtn.classList.remove('switching');
+                        themeAnimating = false;
+                    });
+                    return;
+                } catch (err) {
+                    // Fall through to clip-path fallback.
+                }
+            }
+
+            const nextBg = getComputedStyle(document.documentElement).getPropertyValue(
+                nextTheme === 'light' ? '--light-bg-primary' : '--dark-bg-primary'
+            ).trim();
+            themeTransitionLayer.style.backgroundColor = nextBg;
+            themeTransitionLayer.classList.add('reset');
+            themeTransitionLayer.classList.remove('active');
+            themeTransitionLayer.style.visibility = 'visible';
+            themeTransitionLayer.style.opacity = '1';
+
+            requestAnimationFrame(() => {
+                themeTransitionLayer.classList.remove('reset');
+                themeTransitionLayer.classList.add('active');
+                applyTheme(nextTheme);
+            });
+
+            window.setTimeout(() => {
+                themeTransitionLayer.style.opacity = '0';
+            }, THEME_REVEAL_DURATION);
+
+            window.setTimeout(() => {
+                themeTransitionLayer.classList.add('reset');
+                themeTransitionLayer.classList.remove('active');
+                themeTransitionLayer.style.visibility = 'hidden';
+                themeToggleBtn.classList.remove('switching');
+                themeAnimating = false;
+            }, THEME_REVEAL_DURATION + 210);
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            runThemeSwitchAnimation(nextTheme);
+            localStorage.setItem('theme', nextTheme);
+        });
+
+
+        const params = new URLSearchParams(window.location.search);
+        const project = params.get('project') ? params.get('project').replace(/-/g, ' ') : 'blender project';
+        const projectTitle = project
+            .split(' ')
+            .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+            .join(' ');
+
+        document.getElementById('project-title').textContent = `${projectTitle}`;
+        document.getElementById('project-description').textContent = `This follow-up page is for Blender project '${projectTitle}'. It uses the same animated transition and card style as the main page, with placeholder visual slots plus repository and .blend download actions.`;
+
+        const repoLink = document.getElementById('repo-link');
+        const downloadLink = document.getElementById('download-link');
+
+        // Approximate realistic URLs; replace with real repository/download URLs when available.
+        const normalizedKey = project.toLowerCase().replace(/ /g, '-');
+        repoLink.href = `https://github.com/your-user/${normalizedKey}`;
+        downloadLink.href = `https://github.com/your-user/${normalizedKey}/raw/main/${normalizedKey}.blend`;
+        const chevronIntro = document.querySelector('.chevron-transition');
+        const chevronPauseMs = 6;
+        const chevronExitMaxMs = 1120;
+        if (chevronIntro) {
+            window.setTimeout(() => {
+                chevronIntro.classList.add('phase3');
+            }, chevronPauseMs);
+
+            window.setTimeout(() => {
+                if (chevronIntro.parentElement) {
+                    chevronIntro.remove();
+                }
+            }, chevronPauseMs + chevronExitMaxMs + 140);
+        }
+
+        const reverseChevronRedirectMs = 1500;
+        let reverseAnimating = false;
+        function runReverseToIndex(navigate) {
+            if (reverseAnimating) {
+                return;
+            }
+            reverseAnimating = true;
+            sessionStorage.setItem('chevronReturnToIndex', '1');
+
+            const reverseOverlay = document.createElement('div');
+            reverseOverlay.className = 'chevron-transition reverse-cover';
+            reverseOverlay.setAttribute('aria-hidden', 'true');
+            reverseOverlay.innerHTML = `
+                <div class="chevron"></div>
+                <div class="chevron"></div>
+                <div class="chevron"></div>
+                <div class="chevron"></div>
+                <div class="chevron"></div>
+                <div class="chevron"></div>
+                <div class="chevron"></div>
+            `;
+            document.body.appendChild(reverseOverlay);
+
+            window.setTimeout(() => {
+                navigate();
+            }, reverseChevronRedirectMs);
+        }
+
+        document.addEventListener('click', (event) => {
+            const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+            if (!link) {
+                return;
+            }
+            if (
+                event.defaultPrevented ||
+                link.target === '_blank' ||
+                link.hasAttribute('download') ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('javascript:')) {
+                return;
+            }
+
+            const targetUrl = new URL(link.href, window.location.href);
+            const targetFile = targetUrl.pathname.split('/').pop().toLowerCase();
+            if (targetFile !== 'index.html') {
+                return;
+            }
+
+            event.preventDefault();
+            runReverseToIndex(() => {
+                window.location.href = link.href;
+            });
+        });
+
+        // Browser back (top-left arrow) should animate like "Back to portfolio".
+        history.pushState({ chevronTrap: true }, '', window.location.href);
+        window.addEventListener('popstate', (event) => {
+            if (event.state && event.state.chevronTrap) {
+                return;
+            }
+            runReverseToIndex(() => {
+                history.back();
+            });
+        });
+
+    </script>
+</body>
+</html>
+
+
+
+
+
